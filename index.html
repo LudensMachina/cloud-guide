@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>观云课 | 认识天空中的云</title>
+    <style>
+      :root {
+        --ink: #173445;
+        --muted: #637d8a;
+        --paper: #f6f4ed;
+        --sky: #cfe7ef;
+        --deep-sky: #9fc8d8;
+        --line: rgba(30, 72, 88, 0.14);
+        --white: rgba(255, 255, 255, 0.82);
+        --shadow: 0 20px 48px rgba(46, 96, 112, 0.14);
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--paper);
+        font-family: "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      }
+
+      button, a { font: inherit; }
+      button { cursor: pointer; }
+
+      .hero {
+        position: relative;
+        min-height: 700px;
+        overflow: hidden;
+        background:
+          linear-gradient(180deg, rgba(134, 188, 207, 0.7), rgba(215, 236, 239, 0.88) 68%, #f6f4ed),
+          radial-gradient(circle at 72% 16%, rgba(255, 250, 214, 0.95) 0 5%, transparent 12%);
+      }
+
+      .hero::after {
+        position: absolute;
+        right: -10%;
+        bottom: 42px;
+        left: -10%;
+        height: 92px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.32);
+        filter: blur(28px);
+        content: "";
+      }
+
+      .shell {
+        position: relative;
+        z-index: 2;
+        width: min(1180px, calc(100% - 40px));
+        margin: 0 auto;
+      }
+
+      nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 26px;
+      }
+
+      .brand, .nav-links, .hero-actions, .meta, .section-head, .filter-bar {
+        display: flex;
+        align-items: center;
+      }
+
+      .brand {
+        gap: 11px;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 41px;
+        height: 41px;
+        place-items: center;
+        border: 1px solid rgba(255, 255, 255, 0.72);
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.24);
+        font-size: 20px;
+      }
+
+      .nav-links { gap: 22px; }
+      .nav-links a {
+        color: rgba(23, 52, 69, 0.76);
+        font-size: 13px;
+        text-decoration: none;
+      }
+
+      .hero-copy {
+        max-width: 730px;
+        padding: 128px 0 120px;
+      }
+
+      .kicker {
+        margin: 0 0 16px;
+        color: #4c7888;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0 0 22px;
+        font-family: Georgia, "Songti SC", serif;
+        font-size: clamp(60px, 10vw, 116px);
+        font-weight: 400;
+        letter-spacing: -0.12em;
+        line-height: 0.94;
+      }
+
+      .hero-copy p:not(.kicker) {
+        max-width: 560px;
+        margin: 0;
+        color: #547584;
+        font-size: 16px;
+        line-height: 1.95;
+      }
+
+      .hero-actions {
+        gap: 12px;
+        margin-top: 28px;
+      }
+
+      .primary, .secondary {
+        padding: 12px 18px;
+        border: 1px solid rgba(40, 83, 98, 0.14);
+        border-radius: 99px;
+        text-decoration: none;
+        transition: 0.2s;
+      }
+
+      .primary {
+        color: white;
+        background: #315f6e;
+      }
+
+      .secondary {
+        color: #315f6e;
+        background: rgba(255, 255, 255, 0.28);
+      }
+
+      .primary:hover, .secondary:hover { transform: translateY(-2px); }
+
+      .float-cloud {
+        position: absolute;
+        z-index: 1;
+        width: 238px;
+        height: 74px;
+        border-radius: 80px;
+        background: rgba(255, 255, 255, 0.5);
+        filter: blur(1px);
+        animation: drift 10s ease-in-out infinite alternate;
+      }
+
+      .float-cloud::before, .float-cloud::after,
+      .cloud-art span::before, .cloud-art span::after {
+        position: absolute;
+        border-radius: 50%;
+        background: inherit;
+        content: "";
+      }
+
+      .float-cloud::before { top: -58px; left: 42px; width: 118px; height: 118px; }
+      .float-cloud::after { top: -35px; right: 28px; width: 78px; height: 78px; }
+      .float-one { top: 205px; right: 8%; }
+      .float-two { top: 460px; right: 33%; transform: scale(0.52); opacity: 0.56; animation-delay: -4s; }
+      .float-three { top: 154px; left: -90px; transform: scale(0.44); opacity: 0.55; animation-delay: -7s; }
+
+      .intro {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 70px;
+        padding: 82px 0 72px;
+      }
+
+      .intro h2, .section-head h2 {
+        margin: 0;
+        font-family: Georgia, "Songti SC", serif;
+        font-size: clamp(38px, 5vw, 61px);
+        font-weight: 400;
+        letter-spacing: -0.08em;
+      }
+
+      .intro p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 2;
+      }
+
+      .levels {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 25px;
+        background: var(--line);
+      }
+
+      .level {
+        min-height: 176px;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.4);
+      }
+
+      .level span {
+        color: #75919a;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+      }
+
+      .level h3 {
+        margin: 15px 0 8px;
+        font-family: Georgia, "Songti SC", serif;
+        font-size: 27px;
+        font-weight: 400;
+      }
+
+      .level p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.8;
+      }
+
+      .atlas { padding: 112px 0 80px; }
+      .section-head {
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 25px;
+      }
+
+      .section-head p {
+        max-width: 380px;
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.8;
+      }
+
+      .filter-bar {
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 18px;
+      }
+
+      .filter {
+        padding: 9px 14px;
+        border: 1px solid var(--line);
+        border-radius: 99px;
+        color: #5f7b86;
+        background: rgba(255, 255, 255, 0.46);
+        font-size: 12px;
+      }
+
+      .filter.active {
+        color: white;
+        background: #315f6e;
+      }
+
+      .atlas-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 13px;
+      }
+
+      .cloud-card {
+        position: relative;
+        min-height: 294px;
+        overflow: hidden;
+        padding: 20px;
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        color: inherit;
+        background: rgba(255, 255, 255, 0.52);
+        box-shadow: 0 12px 28px rgba(58, 97, 108, 0.06);
+        text-align: left;
+        transition: 0.24s ease;
+      }
+
+      .cloud-card:hover {
+        transform: translateY(-5px);
+        background: rgba(255, 255, 255, 0.8);
+        box-shadow: var(--shadow);
+      }
+
+      .cloud-card.hidden { display: none; }
+
+      .meta {
+        justify-content: space-between;
+        color: #72909a;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.13em;
+      }
+
+      .cloud-art {
+        position: relative;
+        height: 97px;
+        margin: 10px 0;
+      }
+
+      .cloud-art span {
+        position: absolute;
+        right: 9%;
+        bottom: 21px;
+        left: 8%;
+        height: 34px;
+        border-radius: 40px;
+        background: rgba(191, 210, 216, 0.8);
+      }
+
+      .cloud-art span::before { top: -31px; left: 22%; width: 65px; height: 65px; }
+      .cloud-art span::after { top: -19px; right: 17%; width: 48px; height: 48px; }
+
+      .cirrus span { height: 10px; transform: skewX(-32deg); opacity: 0.62; }
+      .cirrus span::before { top: -25px; left: 18%; width: 96px; height: 13px; transform: skewX(-20deg); }
+      .cirrus span::after { top: 17px; right: 9%; width: 86px; height: 8px; transform: skewX(-16deg); }
+      .stratus span { right: 1%; left: 1%; height: 31px; opacity: 0.72; }
+      .stratus span::before { top: -11px; left: 8%; width: 130px; height: 29px; }
+      .stratus span::after { top: -7px; right: 7%; width: 116px; height: 24px; }
+      .cumulonimbus span { right: 2%; left: 15%; height: 35px; background: rgba(129, 157, 166, 0.85); }
+      .cumulonimbus span::before { top: -66px; left: 14%; width: 106px; height: 106px; }
+      .cumulonimbus span::after { top: -43px; right: 2%; width: 120px; height: 50px; border-radius: 70% 70% 30% 30%; }
+      .dots span { background: transparent; box-shadow: 18px 6px 0 #bfd2d6, 57px -5px 0 #c9dadd, 100px 5px 0 #b9cfd4, 145px -4px 0 #c5d7da, 186px 4px 0 #b9cfd4; }
+      .dots span::before, .dots span::after { display: none; }
+
+      .cloud-card h3 {
+        margin: 5px 0 3px;
+        font-family: Georgia, "Songti SC", serif;
+        font-size: 27px;
+        font-weight: 400;
+      }
+
+      .latin {
+        margin: 0 0 9px;
+        color: #7b9299;
+        font-family: Georgia, serif;
+        font-size: 12px;
+        font-style: italic;
+      }
+
+      .desc {
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.7;
+      }
+
+      .observe {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 18px;
+        padding: 38px;
+        border: 1px solid var(--line);
+        border-radius: 28px;
+        background: #e5ece7;
+      }
+
+      .observe h2 {
+        margin: 0 0 13px;
+        font-family: Georgia, "Songti SC", serif;
+        font-size: 46px;
+        font-weight: 400;
+        letter-spacing: -0.08em;
+      }
+
+      .observe p, .observe li {
+        color: #678087;
+        font-size: 13px;
+        line-height: 1.9;
+      }
+
+      .observe ol { margin: 0; padding-left: 22px; }
+
+      footer {
+        padding: 34px 0 46px;
+        color: #7f9296;
+        font-size: 11px;
+        line-height: 1.8;
+        text-align: center;
+      }
+
+      .modal {
+        position: fixed;
+        inset: 0;
+        z-index: 9;
+        display: none;
+        place-items: center;
+        padding: 20px;
+        background: rgba(20, 43, 52, 0.36);
+        backdrop-filter: blur(10px);
+      }
+
+      .modal.open { display: grid; }
+      .modal-card {
+        position: relative;
+        width: min(540px, 100%);
+        padding: 27px;
+        border-radius: 27px;
+        background: #f8f7f1;
+        box-shadow: 0 24px 70px rgba(17, 47, 59, 0.28);
+      }
+
+      .close {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        width: 34px;
+        height: 34px;
+        border: 0;
+        border-radius: 50%;
+        color: #5f7b86;
+        background: #e6eeee;
+      }
+
+      .modal-card h2 {
+        margin: 16px 0 6px;
+        font-family: Georgia, "Songti SC", serif;
+        font-size: 42px;
+        font-weight: 400;
+      }
+
+      .modal-card p {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.85;
+      }
+
+      .fact {
+        margin-top: 16px;
+        padding: 15px;
+        border-radius: 17px;
+        color: #55757e;
+        background: #e7efed;
+        font-size: 13px;
+        line-height: 1.75;
+      }
+
+      @keyframes drift {
+        to { margin-right: 42px; transform: translateY(12px); }
+      }
+
+      @media (max-width: 760px) {
+        .nav-links { display: none; }
+        .hero { min-height: 600px; }
+        .hero-copy { padding-top: 117px; }
+        .intro, .observe { grid-template-columns: 1fr; gap: 20px; }
+        .levels { grid-template-columns: repeat(2, 1fr); }
+        .atlas-grid { grid-template-columns: repeat(2, 1fr); }
+        .section-head { display: block; }
+        .section-head p { margin-top: 12px; }
+      }
+
+      @media (max-width: 500px) {
+        .shell { width: min(100% - 24px, 460px); }
+        .hero { min-height: 540px; }
+        .hero-copy { padding-top: 96px; }
+        h1 { font-size: 73px; }
+        .float-one { right: -90px; transform: scale(0.62); }
+        .intro { padding-top: 54px; }
+        .atlas { padding-top: 72px; }
+        .atlas-grid { grid-template-columns: 1fr; }
+        .cloud-card { min-height: 266px; }
+        .observe { padding: 24px; }
+      }
+    </style>
+  </head>
+  <body>
+    <section class="hero">
+      <div class="float-cloud float-one"></div>
+      <div class="float-cloud float-two"></div>
+      <div class="float-cloud float-three"></div>
+      <div class="shell">
+        <nav>
+          <div class="brand"><span class="brand-mark">☁</span> 观云课</div>
+          <div class="nav-links">
+            <a href="#levels">高度分层</a>
+            <a href="#atlas">云朵图鉴</a>
+            <a href="#observe">观云方法</a>
+          </div>
+        </nav>
+        <div class="hero-copy">
+          <p class="kicker">A small field guide to clouds</p>
+          <h1>抬头，<br />认识一朵云。</h1>
+          <p>云不只是天空的装饰。它们有名字、有高度，也悄悄带来天气的线索。从十种常见云属开始，学会读懂头顶这一片天空。</p>
+          <div class="hero-actions">
+            <a class="primary" href="#atlas">开始认云</a>
+            <a class="secondary" href="#observe">如何观察</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main class="shell">
+      <section class="intro">
+        <h2>先看高度，<br />再看形态。</h2>
+        <p>世界气象组织将云分为十个主要云属。识别一朵云时，可以先观察它大致出现在哪一层天空，再留意它是纤细、成片、团块，还是向上高高发展。高度并不是绝对边界，但它是很实用的第一条线索。</p>
+      </section>
+
+      <section class="levels" id="levels">
+        <article class="level">
+          <span>HIGH · 高云</span>
+          <h3>5–13 km</h3>
+          <p>卷云、卷积云、卷层云。通常由冰晶构成，位置高而轻薄。</p>
+        </article>
+        <article class="level">
+          <span>MIDDLE · 中云</span>
+          <h3>2–7 km</h3>
+          <p>高积云、高层云、雨层云。常是天气正在变化的提示。</p>
+        </article>
+        <article class="level">
+          <span>LOW · 低云</span>
+          <h3>0–2 km</h3>
+          <p>层积云、层云。它们离地面较近，常铺成较低的云层。</p>
+        </article>
+        <article class="level">
+          <span>VERTICAL · 垂直发展</span>
+          <h3>向上生长</h3>
+          <p>积云、积雨云。云底通常较低，顶部却可伸展到很高。</p>
+        </article>
+      </section>
+
+      <section class="atlas" id="atlas">
+        <div class="section-head">
+          <h2>十种云属图鉴</h2>
+          <p>点击任意卡片，查看识别重点和天气线索。图形是简化示意，适合入门观察。</p>
+        </div>
+        <div class="filter-bar">
+          <button class="filter active" data-filter="all">全部云朵</button>
+          <button class="filter" data-filter="high">高云</button>
+          <button class="filter" data-filter="middle">中云</button>
+          <button class="filter" data-filter="low">低云</button>
+          <button class="filter" data-filter="vertical">垂直发展</button>
+        </div>
+        <div class="atlas-grid" id="cloud-grid"></div>
+      </section>
+
+      <section class="observe" id="observe">
+        <div>
+          <p class="kicker">Cloud watching notes</p>
+          <h2>带着三个问题去观云</h2>
+          <p>观察云时不必急着一次猜中。云会变化，也可能同时出现多种形态。先做记录，再慢慢判断。</p>
+        </div>
+        <ol>
+          <li>它在高处还是低处？是否遮住太阳？</li>
+          <li>它像丝线、薄幕、团块，还是大片灰色云层？</li>
+          <li>十分钟后再看一次：它正在消散、铺开，还是向上生长？</li>
+        </ol>
+      </section>
+    </main>
+
+    <footer>
+      高度范围采用温带地区近似值。云会跨越不同高度层，实际识别应结合形态与天气变化。<br />
+      内容参考：WMO International Cloud Atlas
+    </footer>
+
+    <div class="modal" id="modal" aria-hidden="true">
+      <article class="modal-card">
+        <button class="close" aria-label="关闭">×</button>
+        <span class="kicker" id="modal-meta"></span>
+        <h2 id="modal-title"></h2>
+        <p class="latin" id="modal-latin"></p>
+        <p id="modal-desc"></p>
+        <div class="fact" id="modal-fact"></div>
+      </article>
+    </div>
+
+    <script>
+      const clouds = [
+        { name: "卷云", latin: "Cirrus · Ci", group: "high", height: "高云", art: "cirrus", desc: "纤细、洁白，像羽毛或被风拉长的丝线。", fact: "识别重点：云丝常有弯钩或条带感。卷云本身通常不带来降水，但可能是天气系统接近的早期信号。" },
+        { name: "卷积云", latin: "Cirrocumulus · Cc", group: "high", height: "高云", art: "dots", desc: "细小白色云块整齐排开，常被形容为鱼鳞天。", fact: "识别重点：颗粒非常细小，通常没有明显阴影。它容易和颗粒更大的高积云混淆。" },
+        { name: "卷层云", latin: "Cirrostratus · Cs", group: "high", height: "高云", art: "stratus", desc: "轻薄透明的白色云幕，太阳或月亮仍然可见。", fact: "识别重点：常伴随日晕或月晕。云层逐渐增厚时，可能意味着锋面天气正在靠近。" },
+        { name: "高积云", latin: "Altocumulus · Ac", group: "middle", height: "中云", art: "dots", desc: "一团团较大的白灰色云块，有时排列成波纹。", fact: "识别重点：云块通常比卷积云更大，也更容易出现明暗变化。早晨出现塔状高积云时，可能提示午后对流增强。" },
+        { name: "高层云", latin: "Altostratus · As", group: "middle", height: "中云", art: "stratus", desc: "灰蓝色云幕铺满天空，太阳看起来像隔着磨砂玻璃。", fact: "识别重点：覆盖范围大，通常没有明显纹理。它常在持续性降水到来前逐渐增厚。" },
+        { name: "雨层云", latin: "Nimbostratus · Ns", group: "middle", height: "中云", art: "stratus", desc: "深灰色厚云层，常带来连续的雨或雪。", fact: "识别重点：云层厚到足以遮住太阳，边缘不清晰，底部还可能有碎片状低云。它常与较稳定的持续降水相伴。" },
+        { name: "层积云", latin: "Stratocumulus · Sc", group: "low", height: "低云", art: "", desc: "低空的大块云团彼此连接，像铺开的棉絮。", fact: "识别重点：有明显团块和灰暗部分，但整体横向铺展。通常只带来少量降水或不降水。" },
+        { name: "层云", latin: "Stratus · St", group: "low", height: "低云", art: "stratus", desc: "均匀的灰色低云层，像抬高到空中的雾。", fact: "识别重点：低、平、均匀，可能带来毛毛雨。贴近地面的层云就是雾。" },
+        { name: "积云", latin: "Cumulus · Cu", group: "vertical", height: "垂直发展", art: "", desc: "轮廓清晰的白色云团，底部较平，顶部像花椰菜。", fact: "识别重点：底部平坦，顶部向上鼓起。小型积云常见于晴天；如果快速向上长高，要继续留意天气变化。" },
+        { name: "积雨云", latin: "Cumulonimbus · Cb", group: "vertical", height: "垂直发展", art: "cumulonimbus", desc: "巨大而高耸的对流云，成熟时顶部常展开成铁砧形。", fact: "识别重点：垂直发展非常强烈，可能伴随雷电、短时强降雨、阵风甚至冰雹。看见它时应及时寻找安全室内空间。" }
+      ];
+
+      const grid = document.querySelector("#cloud-grid");
+      const modal = document.querySelector("#modal");
+
+      grid.innerHTML = clouds.map((cloud, index) => `
+        <button class="cloud-card" data-group="${cloud.group}" data-index="${index}">
+          <div class="meta"><span>${cloud.height}</span><span>${String(index + 1).padStart(2, "0")}</span></div>
+          <div class="cloud-art ${cloud.art}"><span></span></div>
+          <h3>${cloud.name}</h3>
+          <p class="latin">${cloud.latin}</p>
+          <p class="desc">${cloud.desc}</p>
+        </button>
+      `).join("");
+
+      document.querySelectorAll(".filter").forEach((button) => {
+        button.addEventListener("click", () => {
+          document.querySelectorAll(".filter").forEach((item) => item.classList.remove("active"));
+          button.classList.add("active");
+          document.querySelectorAll(".cloud-card").forEach((card) => {
+            card.classList.toggle("hidden", button.dataset.filter !== "all" && card.dataset.group !== button.dataset.filter);
+          });
+        });
+      });
+
+      grid.addEventListener("click", (event) => {
+        const card = event.target.closest(".cloud-card");
+        if (!card) return;
+        const cloud = clouds[card.dataset.index];
+        document.querySelector("#modal-meta").textContent = `${cloud.height} · FIELD NOTE`;
+        document.querySelector("#modal-title").textContent = cloud.name;
+        document.querySelector("#modal-latin").textContent = cloud.latin;
+        document.querySelector("#modal-desc").textContent = cloud.desc;
+        document.querySelector("#modal-fact").textContent = cloud.fact;
+        modal.classList.add("open");
+        modal.setAttribute("aria-hidden", "false");
+      });
+
+      function closeModal() {
+        modal.classList.remove("open");
+        modal.setAttribute("aria-hidden", "true");
+      }
+
+      document.querySelector(".close").addEventListener("click", closeModal);
+      modal.addEventListener("click", (event) => {
+        if (event.target === modal) closeModal();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeModal();
+      });
+    </script>
+  </body>
+</html>
